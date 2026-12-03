@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="190" viewBox="0 0 820 190" shape-rendering="crispEdges">
+<defs>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="bigglow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="7" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#07051a"/><stop offset="0.55" stop-color="#1d0b45"/><stop offset="1" stop-color="#5a1460"/>
+  </linearGradient>
+  <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd60a"/><stop offset="0.5" stop-color="#ff7a59"/><stop offset="1" stop-color="#ff2bd6"/>
+  </linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2a0b4a"/><stop offset="1" stop-color="#07051a"/>
+  </linearGradient>
+  <linearGradient id="neonline" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+    <stop offset="0" stop-color="#00d4ff"/><stop offset="0.5" stop-color="#ff2bd6"/><stop offset="1" stop-color="#00d4ff"/>
+  </linearGradient>
+  <linearGradient id="neon" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#00d4ff"/><stop offset="0.5" stop-color="#b14cff"/><stop offset="1" stop-color="#ff2bd6"/>
+  </linearGradient>
+</defs>
+<style>
+  .flicker { animation: flicker 4s infinite; }
+  .flicker2 { animation: flicker 6.5s infinite 1.3s; }
+  .blink { animation: blink 1.1s steps(1) infinite; }
+  .g1 { animation: g1 3.5s infinite; }
+  .g2 { animation: g2 3.5s infinite; }
+  @keyframes flicker { 0%,17%,21%,60%,62%,100% { opacity: 1; } 19%,61% { opacity: .3; } }
+  @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes g1 { 0%,88%,100% { transform: translate(-3px,0); } 90% { transform: translate(-10px,3px); }
+                  93% { transform: translate(5px,-2px); } 96% { transform: translate(-6px,0); } }
+  @keyframes g2 { 0%,88%,100% { transform: translate(3px,0); } 90% { transform: translate(10px,-3px); }
+                  93% { transform: translate(-5px,2px); } 96% { transform: translate(6px,0); } }
+</style>
+<rect x="0" y="0" width="820" height="190" rx="0" fill="#0f0a26"/><rect x="6" y="6" width="808" height="178" fill="none" stroke="url(#neon)" stroke-width="3" filter="url(#glow)"/><rect x="14" y="14" width="792" height="162" fill="none" stroke="#2c2466" stroke-width="2"/><rect x="2" y="2" width="10" height="10" fill="#ff2bd6"/><rect x="808" y="2" width="10" height="10" fill="#ff2bd6"/><rect x="2" y="178" width="10" height="10" fill="#ff2bd6"/><rect x="808" y="178" width="10" height="10" fill="#ff2bd6"/><g><rect width="4" height="4" fill="#ff8fc8"/><rect x="4" y="4" width="3" height="3" fill="#d93d8f"/><animateMotion path="M136,-20 C215,57 97,114 268,210" dur="8.6s" begin="-5.0s" repeatCount="indefinite"/></g><g><rect width="4" height="4" fill="#ff5fae"/><rect x="4" y="4" width="3" height="3" fill="#d93d8f"/><animateMotion path="M315,-20 C382,57 281,114 428,210" dur="10.9s" begin="-6.3s" repeatCount="indefinite"/></g><g><rect width="3" height="3" fill="#ffc2e0"/><rect x="3" y="3" width="2" height="2" fill="#d93d8f"/><animateMotion path="M127,-20 C160,57 111,114 182,210" dur="10.1s" begin="-7.3s" repeatCount="indefinite"/></g><g><rect width="4" height="4" fill="#ffc2e0"/><rect x="4" y="4" width="3" height="3" fill="#d93d8f"/><animateMotion path="M509,-20 C537,57 495,114 555,210" dur="11.6s" begin="-9.1s" repeatCount="indefinite"/></g><g><rect width="5" height="5" fill="#ffc2e0"/><rect x="5" y="5" width="3" height="3" fill="#d93d8f"/><animateMotion path="M690,-20 C727,57 671,114 751,210" dur="13.1s" begin="-9.5s" repeatCount="indefinite"/></g><g><rect width="5" height="5" fill="#ff5fae"/><rect x="5" y="5" width="3" height="3" fill="#d93d8f"/><animateMotion path="M549,-20 C581,57 534,114 602,210" dur="7.9s" begin="-7.2s" repeatCount="indefinite"/></g><g><rect width="4" height="4" fill="#ff5fae"/><rect x="4" y="4" width="3" height="3" fill="#d93d8f"/><animateMotion path="M261,-20 C322,57 230,114 363,210" dur="7.4s" begin="-4.5s" repeatCount="indefinite"/></g><g><rect width="5" height="5" fill="#ffc2e0"/><rect x="5" y="5" width="3" height="3" fill="#d93d8f"/><animateMotion path="M694,-20 C736,57 673,114 764,210" dur="13.2s" begin="-1.9s" repeatCount="indefinite"/></g><text x="44" y="50" class="blink" style="font:700 14px 'Courier New',monospace;fill:#ffd60a;letter-spacing:4px">! NEW QUEST UNLOCKED</text><text x="44" y="92" class="flicker" filter="url(#glow)" style="font:700 32px 'Courier New',monospace;fill:#ff2bd6;letter-spacing:6px">ANIMA</text><text x="44" y="124" style="font:16px 'Segoe UI',Ubuntu,Arial,sans-serif;fill:#d6dcf0">Giving game characters a mind of their own. Ask a peasant and a royal adviser</text><text x="44" y="146" style="font:16px 'Segoe UI',Ubuntu,Arial,sans-serif;fill:#d6dcf0">the same question and get two very different answers.</text><text x="776" y="50" text-anchor="end" style="font:700 12px 'Courier New',monospace;fill:#00d4ff;letter-spacing:2px">IN PROGRESS</text><rect x="576" y="60" width="200" height="10" fill="#1d1640"/><rect x="576" y="60" width="130" height="10" fill="#00d4ff" filter="url(#glow)"><animate attributeName="opacity" values="0.6;1;0.6" dur="1.4s" repeatCount="indefinite"/></rect><text x="776" y="168" text-anchor="end" class="blink" style="font:700 13px 'Courier New',monospace;fill:#ffd60a;letter-spacing:3px">&#9660; CLICK TO VIEW</text>
+</svg>

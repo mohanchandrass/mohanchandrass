@@ -23,20 +23,22 @@ and robots that find their own way around.
 
 ## Currently building
 
-**[Anima](https://github.com/mohanchandrass/Anima-NPC)** is an engine that decides what each game character knows, how they behave and what they're allowed to say. Ask a farmer and the king's adviser about the war plans and you get two very different answers.
+<a href="https://github.com/mohanchandrass/Anima-NPC"><img src="assets/anima.svg" width="100%" alt="Anima: an engine that decides what each game character knows, how they behave and what they're allowed to say. Asked about the king's war plans, the farmer says 'I just grow turnips' and the adviser says 'Not for your ears.'" /></a>
 
-## Toolbox
+## Skill tree
 
+<p align="center">
 <img src="https://skillicons.dev/icons?i=python,pytorch,tensorflow,sklearn,opencv,cpp,c,java,ts&theme=dark" alt="Python, PyTorch, TensorFlow, scikit-learn, OpenCV, C++, C, Java, TypeScript" /><br/>
 <img src="https://skillicons.dev/icons?i=unity,unreal,blender,ros,arduino,fastapi,django,flask,react,nextjs&theme=dark" alt="Unity, Unreal Engine, Blender, ROS, Arduino, FastAPI, Django, Flask, React, Next.js" /><br/>
 <img src="https://skillicons.dev/icons?i=postgres,mongodb,docker,githubactions,aws,gcp,linux,git&theme=dark" alt="PostgreSQL, MongoDB, Docker, GitHub Actions, AWS, Google Cloud, Linux, Git" />
+</p>
 
 ## Activity
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mohanchandrass/mohanchandrass/output/github-contribution-grid-snake-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/mohanchandrass/mohanchandrass/output/github-contribution-grid-snake.svg" />
-  <img alt="A snake eating my contribution graph" src="https://raw.githubusercontent.com/mohanchandrass/mohanchandrass/output/github-contribution-grid-snake-dark.svg" />
+  <img width="100%" alt="A snake eating my contribution graph" src="https://raw.githubusercontent.com/mohanchandrass/mohanchandrass/output/github-contribution-grid-snake-dark.svg" />
 </picture>
 
 <img src="assets/footer.svg" width="100%" alt="Thanks for stopping by" />

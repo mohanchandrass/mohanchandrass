@@ -230,7 +230,8 @@ def header():
     # rooftop name sign
     name = "MOHAN CHANDRA S S"
     p = 6
-    d_main, nw = pixel_text(name[:-1], 0, 0, p)
+    d_main, _ = pixel_text(name[:-1], 0, 0, p)
+    _, nw = pixel_text(name, 0, 0, p)
     d_last, _ = pixel_text(" " * (len(name) - 1) + name[-1], 0, 0, p)
     nx = (W - nw) / 2
     bx0, bx1, by0, by1 = nx - 22, nx + nw + 22, 22, 22 + 7 * p + 30
@@ -352,27 +353,108 @@ def footer():
 
 
 # ================================================================= CARDS
-def card_body(w, h, icon, title, lines):
-    tx = 24 + 96 + 24
-    text = (f'<text x="{tx}" y="{h / 2 - 12 - (len(lines) - 1) * 11}" style="font: 600 20px {SANS}; fill: {TEXT}">{title}</text>'
+CARD_DEFS = (GLOW + '<linearGradient id="cardbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#151a3c"/>'
+             '<stop offset="1" stop-color="#211544"/></linearGradient>')
+
+
+def backdrop(w, h, uid, accent, rng):
+    """Subtle themed backdrop: accent glow, a low skyline, faint rain and a few drifting petals."""
+    out = [f'<circle cx="{w - 60}" cy="10" r="120" fill="{accent}" opacity="0.13" filter="url(#soft)"/>']
+    x = 0
+    while x < w:
+        bw = rng.randint(18, 46)
+        bh = rng.randint(8, 22)
+        out.append(f'<rect x="{x}" y="{h - bh}" width="{bw}" height="{bh}" fill="#0c0f26" opacity="0.9"/>')
+        if bh > 14 and rng.random() < 0.5:
+            out.append(f'<rect x="{x + bw // 2}" y="{h - bh + 5}" width="3" height="4" fill="{rng.choice([AMBER, accent])}" opacity="0.5"/>')
+        x += bw + rng.randint(0, 3)
+    for _ in range(max(6, w // 60)):
+        xx, d = rng.uniform(0, w + 40), rng.uniform(1.0, 1.6)
+        out.append(f'<line x1="0" y1="0" x2="-2" y2="8" stroke="#9fb4ff" opacity="0.13" shape-rendering="geometricPrecision">'
+                   f'<animateMotion path="M{xx:.0f},-10 L{xx - 30:.0f},{h + 10}" dur="{d:.2f}s" begin="-{rng.uniform(0, d):.2f}s" '
+                   f'repeatCount="indefinite"/></line>')
+    for _ in range(3 if w < 500 else 5):
+        xx, d = rng.uniform(0, w), rng.uniform(9, 14)
+        out.append(f'<rect width="3" height="3" fill="{SAKURA[1]}" opacity="0.75"><animateMotion '
+                   f'path="M{xx:.0f},-6 q40,{h * 0.4:.0f} {rng.uniform(30, 90):.0f},{h + 12}" dur="{d:.1f}s" '
+                   f'begin="-{rng.uniform(0, d):.1f}s" repeatCount="indefinite"/></rect>')
+    return "".join(out)
+
+
+def card_body(w, h, icon, title, lines, accent, uid, rng):
+    tx = 24 + 96 + 26
+    ty = h / 2 - 12 - (len(lines) - 1) * 11
+    text = (f'<rect x="{tx}" y="{ty - 13}" width="6" height="6" fill="{accent}"/>'
+            f'<text x="{tx + 14}" y="{ty}" style="font: 600 20px {SANS}; fill: {TEXT}">{title}</text>'
             + "".join(f'<text x="{tx}" y="{h / 2 + 16 - (len(lines) - 1) * 11 + i * 22}" '
-                      f'style="font: 400 14.5px {SANS}; fill: {MUTED}">{t}</text>' for i, t in enumerate(lines)))
-    return (f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="{PANEL}" stroke="{PANEL_EDGE}" stroke-width="1.5"/>'
-            f'<rect x="24" y="{(h - 96) / 2}" width="96" height="96" rx="12" fill="{TILE}"/>'
+                      f'style="font: 400 14.5px {SANS}; fill: #b9c1d9">{t}</text>' for i, t in enumerate(lines)))
+    shape = f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14"/>'
+    return (f'<clipPath id="c{uid}">{shape}</clipPath>'
+            f'<g clip-path="url(#c{uid})"><rect width="{w}" height="{h}" fill="url(#cardbg)"/>{backdrop(w, h, uid, accent, rng)}</g>'
+            f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="none" stroke="{accent}" stroke-opacity="0.45" stroke-width="1.5"/>'
+            f'<rect x="24" y="{(h - 96) / 2}" width="96" height="96" rx="12" fill="{TILE}" stroke="{accent}" stroke-opacity="0.35"/>'
             f'<g transform="translate(32,{(h - 96) / 2 + 8})">{icon}</g>'
             f'<g shape-rendering="geometricPrecision">{text}</g>')
 
 
-def card(w, h, icon, title, lines, alt):
-    return svg(w, h, f'<title>{alt}</title>' + card_body(w, h, icon, title, lines), GLOW, "")
+def card(spec, alt, uid, rng):
+    w, h, fn, title, lines, accent = spec
+    return svg(w, h, f'<title>{alt}</title>' + card_body(w, h, fn(), title, lines, accent, uid, rng), CARD_DEFS, "")
 
 
-def card_row(left, right, alt, gap=20):
+def card_row(left, right, alt, rng, gap=20):
     """Two 400px cards side by side in one 820px image, so edges line up with the wide card."""
-    (w, h, fa, ta, la), (_, _, fb, tb, lb) = left, right
-    body = (f'<title>{alt}</title><g>{card_body(w, h, fa(), ta, la)}</g>'
-            f'<g transform="translate({w + gap},0)">{card_body(w, h, fb(), tb, lb)}</g>')
-    return svg(2 * w + gap, h, body, GLOW, "")
+    w, h = left[0], left[1]
+    body = (f'<title>{alt}</title><g>{card_body(w, h, left[2](), left[3], left[4], left[5], "a", rng)}</g>'
+            f'<g transform="translate({w + gap},0)">{card_body(w, h, right[2](), right[3], right[4], right[5], "b", rng)}</g>')
+    return svg(2 * w + gap, h, body, CARD_DEFS, "")
+
+
+FARMER_ROWS = ["..YYYYYY..", "YYYYYYYYYY", "...ssss...", "...sdsd...", "...ssss...", "..GGGGGG..", ".GGGGGGGG.",
+               "sGGGGGGGGs", ".GGGGGGGG.", "..bb..bb..", "..bb..bb..", "..kk..kk.."]
+FARMER_COL = {"Y": "#e8c35a", "s": "#d9a074", "d": "#2a2233", "G": "#4f8a4a", "b": "#6b4a2f", "k": "#2a1d14"}
+ADVISER_ROWS = ["...PPPP...", "..PPPPPP..", "...ssss...", "...dsds...", "...ssss...", "..RRRRRR..", ".RRAAAARR.",
+                "sRRRAARRRs", ".RRRAARRR.", ".RRRRRRRR.", ".RRRRRRRR.", "..kk..kk.."]
+ADVISER_COL = {"P": "#3b2a6b", "s": "#d9a074", "d": "#2a2233", "R": "#7a4fc0", "A": AMBER, "k": "#2a1d14"}
+
+
+def bubble(x, y, w, text, tail_x, begin):
+    return (f'<g opacity="1"><rect x="{x}" y="{y}" width="{w}" height="30" rx="6" fill="#f2f4ff"/>'
+            f'<path d="M{tail_x},{y + 30}h10l-5,8z" fill="#f2f4ff"/>'
+            f'<text x="{x + w / 2}" y="{y + 20}" text-anchor="middle" style="font: 600 13px {SANS}; fill: #1a1d33" '
+            f'shape-rendering="geometricPrecision">{text}</text>'
+            f'<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;{begin};{begin + 0.04};0.92;1" dur="9s" '
+            f'repeatCount="indefinite"/></g>')
+
+
+def anima_card():
+    rng = random.Random(17)
+    W, H, accent = 820, 200, CYAN
+    shape = f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="14"/>'
+    left = (f'<text x="28" y="44" style="font: 700 12px {SANS}; fill: {accent}; letter-spacing: 2px">CURRENTLY BUILDING</text>'
+            f'<text x="28" y="82" style="font: 700 28px {SANS}; fill: {TEXT}">Anima</text>'
+            f'<text x="28" y="114" style="font: 400 14.5px {SANS}; fill: #b9c1d9">An engine that decides what each game</text>'
+            f'<text x="28" y="136" style="font: 400 14.5px {SANS}; fill: #b9c1d9">character knows, how they behave and</text>'
+            f'<text x="28" y="158" style="font: 400 14.5px {SANS}; fill: #b9c1d9">what they\'re allowed to say.</text>'
+            f'<text x="28" y="184" style="font: 600 13px {SANS}; fill: {accent}">View on GitHub &#8594;</text>')
+    s = 4
+    fy = H - 30
+    npcs = (f'<rect x="430" y="{fy}" width="370" height="4" fill="#2a3160"/>'
+            f'<g>{sprite(FARMER_ROWS, FARMER_COL, 0, 0, s)}<animateTransform attributeName="transform" type="translate" '
+            f'values="520,{fy - 48};520,{fy - 50}" dur="1.2s" calcMode="discrete" repeatCount="indefinite"/></g>'
+            f'<g>{sprite(ADVISER_ROWS, ADVISER_COL, 0, 0, s)}<animateTransform attributeName="transform" type="translate" '
+            f'values="690,{fy - 48};690,{fy - 50}" dur="1.5s" calcMode="discrete" repeatCount="indefinite"/></g>'
+            f'<text x="615" y="40" text-anchor="middle" style="font: 500 13px {SANS}; fill: #8f98b5" '
+            f'shape-rendering="geometricPrecision">You ask both: "What are the king\'s war plans?"</text>'
+            + bubble(456, 64, 150, "I just grow turnips.", 532, 0.08)
+            + bubble(634, 64, 150, "Not for your ears.", 702, 0.3))
+    body = (f'<title>Currently building Anima: an engine that decides what each game character knows, how they behave '
+            f'and what they are allowed to say.</title>'
+            f'<clipPath id="ca">{shape}</clipPath><g clip-path="url(#ca)"><rect width="{W}" height="{H}" fill="url(#cardbg)"/>'
+            f'{backdrop(W, H, "a", accent, rng)}</g>'
+            f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="14" fill="none" stroke="{accent}" stroke-opacity="0.45" stroke-width="1.5"/>'
+            f'<g shape-rendering="geometricPrecision">{left}</g>{npcs}')
+    return svg(W, H, body, CARD_DEFS, "")
 
 
 S5 = 5  # icon pixel size: a 16x16 grid -> 80px
@@ -443,11 +525,11 @@ def icon_robot():
 CARDS = {
     "games": (820, 150, icon_gamepad, "AI in Games",
               ["Game characters that remember you, react to what you do and stay in character.",
-               "My favourite place to put AI."]),
-    "automation": (400, 150, icon_gear, "Automation", ["If I've done it twice, a script", "does it the third time."]),
-    "offline": (400, 150, icon_chip, "Offline AI", ["Small models that run on your", "own machine. No cloud bill."]),
-    "voice": (400, 150, icon_wave, "Voice AI", ["Speech in, speech out,", "fast enough to feel natural."]),
-    "robotics": (400, 150, icon_robot, "Robotics", ["Mapping, perception and control.", "Simulated first, then built."]),
+               "My favourite place to put AI."], MAGENTA),
+    "automation": (400, 150, icon_gear, "Automation", ["If I've done it twice, a script", "does it the third time."], AMBER),
+    "offline": (400, 150, icon_chip, "Offline AI", ["Small models that run on your", "own machine. No cloud bill."], CYAN),
+    "voice": (400, 150, icon_wave, "Voice AI", ["Speech in, speech out,", "fast enough to feel natural."], MAGENTA),
+    "robotics": (400, 150, icon_robot, "Robotics", ["Mapping, perception and control.", "Simulated first, then built."], CYAN),
 }
 
 if __name__ == "__main__":
@@ -456,8 +538,9 @@ if __name__ == "__main__":
     def alt(k):
         return f"{CARDS[k][3]}: {' '.join(CARDS[k][4])}"
 
-    w, h, fn, title, lines = CARDS["games"]
-    open(f"{OUT}/games.svg", "w", encoding="utf-8").write(card(w, h, fn(), title, lines, alt("games")))
+    rng = random.Random(21)
+    open(f"{OUT}/games.svg", "w", encoding="utf-8").write(card(CARDS["games"], alt("games"), "g", rng))
     for name, (a, b) in {"row1": ("automation", "offline"), "row2": ("voice", "robotics")}.items():
-        open(f"{OUT}/{name}.svg", "w", encoding="utf-8").write(card_row(CARDS[a], CARDS[b], f"{alt(a)} {alt(b)}"))
+        open(f"{OUT}/{name}.svg", "w", encoding="utf-8").write(card_row(CARDS[a], CARDS[b], f"{alt(a)} {alt(b)}", rng))
+    open(f"{OUT}/anima.svg", "w", encoding="utf-8").write(anima_card())
     print(sorted(os.listdir(OUT)))
